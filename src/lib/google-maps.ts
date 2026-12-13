@@ -4,7 +4,7 @@
  */
 export function buildGoogleMapsPhotoUrl(photoReference: string): string {
   if (!photoReference) return ''
-  return `https://maps.googleapis.com/maps/api/place/photo?maxwidth=400&photoreference=${photoReference}&key=${process.env.GOOGLE_MAPS_API_KEY}`
+  return `https://maps.googleapis.com/maps/api/place/photo?maxwidth=400&photoreference=${encodeURIComponent(photoReference)}&key=${process.env.GOOGLE_MAPS_API_KEY}`
 }
 
 /**

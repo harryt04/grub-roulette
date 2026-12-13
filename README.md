@@ -8,7 +8,7 @@ A simple, free, and open-source web app that helps you find a random restaurant 
 - [shadcn/ui](https://ui.shadcn.com/) (base-nova styling with [UI SDK](https://ui-sdk.dev/) behaviors)
 - [Tailwind CSS v4](https://tailwindcss.com/)
 - [Google Maps API](https://developers.google.com/maps)
-- [PostHog](https://posthog.com/) analytics
+- [Vercel Web Analytics](https://vercel.com/docs/analytics) and [Speed Insights](https://vercel.com/docs/speed-insights)
 
 [Visit Grub Roulette](https://grub.harryt.dev)
 

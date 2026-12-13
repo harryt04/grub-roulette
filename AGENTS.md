@@ -10,7 +10,7 @@ Agent quick-reference for this repo. Every entry here is something you'd likely 
 - **Tailwind CSS v4** via `@tailwindcss/postcss` — no `tailwind.config.js`; config lives in `globals.css`
 - **UI SDK** powers the interactive wrappers in `src/components/ui/`. They retain the shadcn base-nova styling and use `render={<Button />}` for trigger composition.
 - **Vitest** (unit) + **Playwright** (e2e, Chromium only)
-- **PostHog** analytics proxied through `/ingest/` (configured in `next.config.js` rewrites)
+- Vercel Web Analytics and Speed Insights load in `src/app/layout.tsx`.
 
 ---
 
@@ -82,8 +82,6 @@ cp .env.local.example .env.local
 | Variable | Purpose |
 |---|---|
 | `GOOGLE_MAPS_API_KEY` | **Required.** Server-only (no `NEXT_PUBLIC_`). Used by all three API routes. |
-| `NEXT_PUBLIC_POSTHOG_KEY` | PostHog project key (can be omitted locally) |
-| `NEXT_PUBLIC_POSTHOG_HOST` | Defaults to `https://app.posthog.com` |
 | `NEXT_PUBLIC_BASE_URL` | App origin (used in sitemap) |
 
 ---
@@ -123,13 +121,13 @@ e2e/                ← Playwright specs + fixtures/mockData.ts
 
 ### API routes
 
-All three are `POST` handlers:
+The browser posts JSON to each route. It fetches individual photos with `GET`.
 
 | Route | Input | Notes |
 |---|---|---|
 | `/api/getRestaurants` | `lat/lng` OR `locationQuery`, radius+units, optional keywords | Manual location triggers Geocoding API call and overrides browser coordinates |
 | `/api/getPlaceDetails` | `place_id` | Returns detailed place info |
-| `/api/getPhotos` | `photo_references[]` | Returns signed Google Maps photo URLs |
+| `/api/getPhotos` | `{ photos: string[] }` | Returns local photo URLs. The GET handler fetches each image with the server key. |
 
 ---
 
