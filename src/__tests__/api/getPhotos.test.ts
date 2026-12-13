@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { NextRequest } from 'next/server'
-import { POST } from '@/app/api/getPhotos/route'
+import { GET, POST } from '@/app/api/getPhotos/route'
 
 const makeRequest = (body: object) =>
   new Request('http://localhost/api/getPhotos', {
@@ -14,6 +14,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.unstubAllGlobals()
   vi.unstubAllEnvs()
 })
 
@@ -57,13 +58,6 @@ describe('POST /api/getPhotos', () => {
     expect(body[0]).toContain('ONLY_REF')
   })
 
-  it('includes maxwidth=400 in each returned URL', async () => {
-    const req = makeRequest({ photos: ['ANY_REF'] })
-    const res = await POST(req)
-    const body: string[] = await res.json()
-    expect(body[0]).toContain('maxwidth=400')
-  })
-
   it('returns "" for an empty string reference in the array', async () => {
     const req = makeRequest({ photos: [''] })
     const res = await POST(req)
@@ -71,11 +65,11 @@ describe('POST /api/getPhotos', () => {
     expect(body[0]).toBe('')
   })
 
-  it('each URL contains the API key', async () => {
+  it('returns local URLs without the API key', async () => {
     const req = makeRequest({ photos: ['REF_KEY_TEST'] })
     const res = await POST(req)
     const body: string[] = await res.json()
-    expect(body[0]).toContain('key=TEST_KEY')
+    expect(body).toEqual(['/api/getPhotos?reference=REF_KEY_TEST'])
   })
 
   it('returned URLs do not contain trailing whitespace', async () => {
@@ -83,5 +77,37 @@ describe('POST /api/getPhotos', () => {
     const res = await POST(req)
     const body: string[] = await res.json()
     expect(body[0]).toBe(body[0].trim())
+  })
+})
+
+describe('GET /api/getPhotos', () => {
+  it('keeps the key on the server and streams only the image', async () => {
+    const fetchPhoto = vi.fn().mockResolvedValue(
+      new Response('image bytes', {
+        headers: { 'Content-Type': 'image/jpeg', 'X-Upstream': 'TEST_KEY' },
+      }),
+    )
+    vi.stubGlobal('fetch', fetchPhoto)
+    const res = await GET(
+      new NextRequest('http://localhost/api/getPhotos?reference=A%26B'),
+    )
+    expect(fetchPhoto).toHaveBeenCalledWith(
+      'https://maps.googleapis.com/maps/api/place/photo?maxwidth=400&photoreference=A%26B&key=TEST_KEY',
+    )
+    expect(res.headers.get('content-type')).toBe('image/jpeg')
+    expect(res.headers.has('X-Upstream')).toBe(false)
+    expect(await res.text()).toBe('image bytes')
+  })
+
+  it('discards upstream error details', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response('TEST_KEY', { status: 403 })),
+    )
+    const res = await GET(
+      new NextRequest('http://localhost/api/getPhotos?reference=A'),
+    )
+    expect(res.status).toBe(502)
+    expect(await res.text()).toBe('')
   })
 })

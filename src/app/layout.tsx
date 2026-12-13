@@ -3,7 +3,8 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import { Providers } from './providers'
-import { PostHogProvider } from './components/posthogProvider'
+import { Analytics } from '@vercel/analytics/next'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Toaster } from '@/components/ui/sonner'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' })
@@ -134,13 +135,17 @@ export default function RootLayout({
           <style dangerouslySetInnerHTML={{ __html: PALETTE_STYLES }} />
         </head>
         <body>
-          <PostHogProvider>
-            <Providers>
-              <AgentBridge />
-              {children}
-              <Toaster />
-            </Providers>
-          </PostHogProvider>
+          <Providers>
+            <AgentBridge />
+            {children}
+            <Toaster />
+          </Providers>
+          {process.env.VERCEL_ENV === 'production' && (
+            <>
+              <Analytics />
+              <SpeedInsights />
+            </>
+          )}
         </body>
       </html>
     </>
